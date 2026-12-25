@@ -1,0 +1,53 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OmniSight AI — Dashboard</title>
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<header><div class="logo">👁️ OmniSight <span>AI</span></div>
+<nav><a href="/">Dashboard</a><a href="/reading">My Reading List</a>
+<span class="welcome">👋 {{user.name}}</span><a href="/logout">Logout</a></nav></header>
+<main>
+{% with msgs=get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{m}}</div>{% endfor %}{% endwith %}
+<section class="hero"><h1>Research papers, simple-aa 📚</h1>
+<p>Topic search pannunga — papers, AI summary, keywords ellame varum. Save panni progress track pannunga.</p>
+<form method="post" action="/search" class="searchbar">
+<input name="query" value="{{query}}" placeholder="Search topic… e.g. transformer, robotics, deep learning" required>
+<button class="btn">🔍 Search Papers</button></form></section>
+
+<section class="tiles">
+<div class="tile"><b>{{counts.total}}</b><span>📚 Total Saved</span></div>
+<div class="tile"><b>{{counts.to_read}}</b><span>🕐 To Read</span></div>
+<div class="tile"><b>{{counts.reading}}</b><span>📖 Reading</span></div>
+<div class="tile"><b>{{counts.completed}}</b><span>✅ Completed</span></div>
+</section>
+{% if counts.total %}
+<section class="card"><h3>📊 Reading Progress</h3>
+{% for label,val,color in [('To Read',counts.to_read,'#f59e0b'),('Reading',counts.reading,'#3b82f6'),('Completed',counts.completed,'#22c55e')] %}
+<div class="bar-row"><span>{{label}}</span><div class="bar"><i style="width:{{ (val*100//counts.total) if counts.total else 0 }}%;background:{{color}}"></i></div><b>{{val}}</b></div>
+{% endfor %}</section>
+{% endif %}
+
+{% if results is not none and query %}
+<section><h2>Results for “{{query}}” <small class="muted">({{source}})</small></h2>
+{% if not results %}<p class="muted">No papers found. Try another topic.</p>{% endif %}
+{% for r in results %}
+<article class="paper">
+<h3><a href="/paper/{{r.paper.id}}">{{r.paper.title}}</a></h3>
+<p class="meta">{{r.paper.authors}} {% if r.paper.year %}· {{r.paper.year}}{% endif %} · {{r.paper.source}}</p>
+<p class="summary"><b>🤖 AI Summary:</b> {{r.summary}}</p>
+<p class="chips">{% for k in r.keywords %}<span>{{k}}</span>{% endfor %}</p>
+<div class="actions"><a class="btn small" href="/paper/{{r.paper.id}}">View Details</a>
+{% if r.saved %}<span class="saved">✅ In Reading List</span>
+{% else %}<form method="post" action="/save/{{r.paper.id}}"><button class="btn small alt">＋ Save to Reading List</button></form>{% endif %}
+</div></article>
+{% endfor %}</section>
+{% elif recent %}
+<section class="card"><h3>🕘 Recently Saved</h3>
+{% for i in recent %}<p><a href="/paper/{{i.paper.id}}">{{i.paper.title}}</a> <span class="badge">{{i.status}}</span></p>{% endfor %}
+</section>
+{% else %}
+<section class="card"><h3>Start pannunga 🚀</h3>
+<p class="muted">Mela topic search panni first paper save pannunga. Try: <b>transformer</b>, <b>robotics</b>, <b>deep learning</b>.</p></section>
+{% endif %}
+</main>
+<footer>OmniSight AI · Extractive AI summary (TF-IDF) · Papers: Semantic Scholar free API</footer>
+</body></html>

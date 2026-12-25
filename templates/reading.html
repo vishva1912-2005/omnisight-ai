@@ -1,0 +1,24 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Reading List — OmniSight AI</title>
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<header><div class="logo">👁️ OmniSight <span>AI</span></div>
+<nav><a href="/">Dashboard</a><a href="/reading">My Reading List</a>
+<span class="welcome">👋 {{user.name}}</span><a href="/logout">Logout</a></nav></header>
+<main>
+{% with msgs=get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{m}}</div>{% endfor %}{% endwith %}
+<h1>📚 My Reading List</h1>
+<p class="filters"><a href="/reading" class="{% if not status %}on{% endif %}">All</a>
+{% for s in ['To Read','Reading','Completed'] %}<a href="/reading?status={{s}}" class="{% if status==s %}on{% endif %}">{{s}}</a>{% endfor %}</p>
+{% for i in items %}
+<article class="paper"><h3><a href="/paper/{{i.paper.id}}">{{i.paper.title}}</a></h3>
+<p class="meta">{{i.paper.authors}} {% if i.paper.year %}· {{i.paper.year}}{% endif %}</p>
+<div class="actions"><span class="badge">{{i.status}}</span>
+<form method="post" action="/status/{{i.id}}" class="inline">
+<select name="status"><option {% if i.status=='To Read' %}selected{% endif %}>To Read</option>
+<option {% if i.status=='Reading' %}selected{% endif %}>Reading</option>
+<option {% if i.status=='Completed' %}selected{% endif %}>Completed</option></select>
+<button class="btn small">Update</button></form></div></article>
+{% else %}<section class="card"><p class="muted">Reading list empty. <a href="/">Topic search panni</a> paper save pannunga.</p></section>
+{% endfor %}
+</main><footer>OmniSight AI</footer></body></html>

@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OmniSight AI — {{ 'Register' if mode=='register' else 'Login' }}</title>
+<link rel="stylesheet" href="/static/style.css"></head><body>
+<div class="auth-wrap"><div class="auth-card">
+<div class="logo">👁️ OmniSight <span>AI</span></div>
+<p class="tag">Research Reading List — papers, AI summary, notes, progress. Ellame orey paarvaiyila.</p>
+{% with msgs=get_flashed_messages() %}{% for m in msgs %}<div class="flash">{{m}}</div>{% endfor %}{% endwith %}
+{% if mode=='register' %}
+<h2>Create Account</h2>
+<form method="post">
+<label>Full Name</label><input name="name" required placeholder="Your name">
+<label>Mobile Number (10-digit)</label><input name="mobile" required pattern="[6-9][0-9]{9}" placeholder="9876543210">
+<label>Email</label><input name="email" type="email" required placeholder="you@example.com">
+<label>4-digit PIN</label><input name="pin" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" placeholder="1234">
+<button class="btn">Register</button></form>
+<p class="switch">Already have an account? <a href="/login">Login</a></p>
+{% else %}
+<h2>Welcome Back</h2>
+<form method="post">
+<label>Mobile Number (10-digit)</label><input name="mobile" required pattern="[6-9][0-9]{9}" placeholder="9876543210">
+<label>4-digit PIN</label><input name="pin" required pattern="[0-9]{4}" maxlength="4" inputmode="numeric" placeholder="1234">
+<button class="btn">Login</button></form>
+<p class="demo">Panel demo — Mobile: <b>9876543210</b> · PIN: <b>1234</b></p>
+<p class="switch">New user? <a href="/register">Register</a></p>
+{% endif %}
+</div></div></body></html>
